@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生徒会同窓会2027 | 招待状・出欠登録</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome (アイコン用) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- =====================================================================
+       【GitHub Pagesで公開して友達とリアルタイム共有するための設定】
+       1. このファイルを「index.html」という名前でGitHubリポジトリにアップロードします。
+       2. 友達全員とリアルタイムで出欠やお店情報を共有したい場合は、
+          Firebase (https://console.firebase.google.com/) で無料プロジェクトを作成し、
+          ウェブアプリの firebaseConfig を下記の CUSTOM_FIREBASE_CONFIG に貼り付けてください。
+       ※ 未設定のままでも画面のプレビューや動作確認は問題なく行えます。
+  ====================================================================== -->
+  <script>
+    const CUSTOM_FIREBASE_CONFIG = null;
+    /* 例:
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+    */
+
+    // 【オプション】ブラウザから直接一斉メール送信したい場合（EmailJS無料枠など）
+    // 未設定のままでも、スマホ/PCのメールアプリを起動してBCC一斉送信する機能がそのまま使えます。
+    const CUSTOM_EMAILJS_CONFIG = null;
+    /* 例:
+    const CUSTOM_EMAILJS_CONFIG = {
+      serviceId: "service_xxxxxxx",
+      templateId: "template_xxxxxxx",
+      publicKey: "xxxxxxxxxxxxxxx"
+    };
+    */
+  </script>
+
+  <!-- トースト通知エリア (alertの代替) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- メインコンテナ -->
+  <div class="min-h-screen flex flex-col justify-between pb-16">
+    
+    <!-- ヒーローヘッダー（招待状トップ） -->
+    <header class="relative bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white pt-10 pb-16 px-4 overflow-hidden shadow-lg">
+      <!-- 背景装飾 -->
+      <div class="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 -mb-12 -ml-12 w-56 h-56 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-xl mx-auto relative z-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold tracking-wider mb-4">
+          <i class="fa-solid fa-champagne-glasses"></i>
+          <span>INVITATION / 開催のご案内</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-3 bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+          生徒会同窓会 2027
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+          久しぶりのメンバーで集まって飲みましょう！<br>
+          まずは下記から出欠の登録をお願いします。
+        </p>
+
+        <!-- 日時・場所クイックバッジ -->
+        <div class="grid grid-cols-2 gap-3 max-w-md mx-auto text-left">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 text-lg">
+              <i class="fa-regular fa-calendar-check"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-300 font-medium">日時</p>
+              <p id="hero-date" class="text-sm sm:text-base font-bold text-white truncate">2027/1/10(日) 夜</p>
+            </div>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-400/20 text-indigo-300 flex items-center justify-center shrink-0 text-lg">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-300 font-medium">エリア</p>
+              <p id="hero-area" class="text-sm sm:text-base font-bold text-white truncate">池袋</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="max-w-xl w-full mx-auto px-4 -mt-8 relative z-20 space-y-6">
+
+      <!-- 1. 出欠登録カード（最優先アクション） -->
+      <section id="rsvp-section" class="bg-white rounded-3xl shadow-md border border-slate-100 p-6 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-user-plus"></i>
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">出欠登録</h2>
+          </div>
+          <span id="connection-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+            読み込み中...
+          </span>
+        </div>
+
+        <!-- 未登録時の入力フォーム -->
+        <form id="rsvp-form" class="space-y-4">
+          <!-- 出欠ステータス選択 -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">
+              ご出欠 <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="rsvp-status-group">
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="attending" checked class="peer sr-only">
+                <div class="py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 transition">
+                  <i class="fa-regular fa-circle-check block text-base mb-0.5"></i>参加する
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="pending" class="peer sr-only">
+                <div class="py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-sky-500 peer-checked:bg-sky-50 peer-checked:text-sky-800 transition">
+                  <i class="fa-regular fa-clock block text-base mb-0.5"></i>調整中
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="absent" class="peer sr-only">
+                <div class="py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-slate-500 peer-checked:bg-slate-200 peer-checked:text-slate-800 transition">
+                  <i class="fa-regular fa-circle-xmark block text-base mb-0.5"></i>今回は欠席
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="guest-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+              お名前（ニックネーム可） <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="guest-name"
+              required
+              maxlength="30"
+              placeholder="例：山田 太郎（やまちゃん）"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent focus:bg-white transition text-base"
+            >
+          </div>
+
+          <div>
+            <label for="guest-email" class="block text-sm font-bold text-slate-700 mb-1">
+              お知らせ受取用メールアドレス <span class="text-xs font-normal text-slate-400">（任意・非公開）</span>
+            </label>
+            <p class="text-[11px] text-slate-500 mb-1.5">
+              お店や集合時間、割り勘金額の確定時に幹事からお知らせメールを受け取れます（画面には公開されません）。
+            </p>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                <i class="fa-regular fa-envelope"></i>
+              </span>
+              <input
+                type="email"
+                id="guest-email"
+                maxlength="100"
+                placeholder="例：taro@example.com"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent focus:bg-white transition text-sm"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="guest-comment" class="block text-sm font-bold text-slate-700 mb-1.5">
+              一言メッセージ <span class="text-xs font-normal text-slate-400">（任意）</span>
+            </label>
+            <input
+              type="text"
+              id="guest-comment"
+              maxlength="60"
+              placeholder="例：久しぶり！楽しみにしてます！"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent focus:bg-white transition text-sm"
+            >
+          </div>
+
+          <button
+            type="submit"
+            id="submit-rsvp-btn"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-md shadow-amber-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-circle-check"></i>
+            <span>回答を登録する！</span>
+          </button>
+        </form>
+
+        <!-- 登録完了後の表示ステート -->
+        <div id="rsvp-completed" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-emerald-600 uppercase tracking-wider">REGISTERED</p>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">
+              <span id="registered-user-name" class="underline decoration-amber-400 decoration-2"></span> さんの回答を登録しました！
+            </h3>
+            <p id="registered-email-note" class="text-xs text-slate-600 mt-1">当日お会いできるのを楽しみにしています！</p>
+          </div>
+          <div class="pt-2 flex flex-wrap justify-center gap-2.5">
+            <a
+              id="add-gcal-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-bold text-indigo-700 hover:text-indigo-800 bg-white border border-indigo-200 px-3.5 py-2 rounded-xl shadow-sm transition inline-flex items-center gap-1.5"
+            >
+              <i class="fa-regular fa-calendar-plus"></i>
+              <span>Googleカレンダーに追加</span>
+            </a>
+            <button
+              type="button"
+              id="register-another-btn"
+              class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              別の人の分も登録する
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 参加メンバー一覧 -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-users"></i>
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">回答メンバー</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+              参加 <span id="participant-count" class="text-base">0</span> 名
+            </span>
+            <span id="pending-count-badge" class="hidden bg-sky-50 text-sky-700 font-bold text-xs px-2.5 py-1 rounded-full">
+              調整中 <span id="pending-count">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="participants-list" class="space-y-2.5">
+          <!-- JSで動的に描画 -->
+          <div class="text-center py-6 text-slate-400 text-sm">
+            まだ登録者がいません。最初の参加者になりましょう！
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 管理者（幹事）からのお知らせ・お店情報 -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-bullhorn"></i>
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">幹事からのお知らせ・お店詳細</h2>
+          </div>
+          <span id="info-updated-at" class="text-[11px] text-slate-400"></span>
+        </div>
+
+        <!-- お知らせメッセージボード -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-3.5">
+          <div>
+            <p class="text-xs font-bold text-amber-800 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-comment-dots"></i>
+              <span>幹事メッセージ</span>
+            </p>
+            <p id="display-announcement" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+              生徒会同窓会2027を開催します！まずは人数把握のため、参加できる方は上のフォームから名前を登録してください。お店や集合時間の詳細は決まり次第ここにアップします！
+            </p>
+          </div>
+
+          <!-- 思い出の集合写真フレーム（あとで幹事メニューから差し替え可能） -->
+          <div id="memory-photo-container" class="bg-white p-2.5 pb-3 rounded-2xl shadow-sm border border-amber-200/70">
+            <div class="relative overflow-hidden rounded-xl bg-slate-900 aspect-video">
+              <img
+                id="display-memory-photo"
+                src="https://placehold.co/800x450/1e293b/fbbf24?text=Seitokai+Memories+%28%E4%BB%AE%29"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x450/1e293b/fbbf24?text=No+Image';"
+                alt="懐かしの集合写真"
+                class="w-full h-full object-cover transition duration-500"
+              >
+              <span class="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-900/70 backdrop-blur-sm text-[10px] font-bold text-amber-300 border border-white/15">
+                <i class="fa-solid fa-camera-retro mr-1"></i>MEMORIES
+              </span>
+            </div>
+            <p id="display-memory-caption" class="text-xs text-slate-600 font-medium text-center mt-2.5 px-2">
+              あの頃の集合写真（※幹事メニューからいつでも差し替えできます📸）
+            </p>
+          </div>
+        </div>
+
+        <!-- 日時・お店詳細リスト -->
+        <div class="divide-y divide-slate-100 text-sm">
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="text-slate-500 font-medium flex items-center gap-2">
+              <i class="fa-regular fa-clock text-slate-400 w-4 text-center"></i> 日時・集合時間
+            </span>
+            <span id="display-datetime" class="font-bold text-slate-900">2027年1月10日(日) 夜（19:00頃予定）</span>
+          </div>
+
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="text-slate-500 font-medium flex items-center gap-2">
+              <i class="fa-solid fa-utensils text-slate-400 w-4 text-center"></i> お店・場所
+            </span>
+            <div class="sm:text-right">
+              <p id="display-venue-name" class="font-bold text-slate-900">池袋駅周辺（お店選定中）</p>
+              <a
+                id="display-venue-link"
+                href="https://maps.google.com/?q=池袋駅"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-xs text-sky-600 hover:text-sky-700 font-medium mt-0.5 underline"
+              >
+                <span>地図・お店ページを開く</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 会費・割り勘・お支払い詳細 -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-yen-sign"></i>
+          </span>
+          <h2 class="text-lg font-bold text-slate-900">会費・割り勘について</h2>
+        </div>
+
+        <!-- 金額ハイライト -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 font-medium">お一人あたりの会費</p>
+            <p id="display-fee" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">5,000円（予定）</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-3 py-1 rounded-xl bg-white/10 text-xs font-medium text-slate-200">
+              コース＋飲み放題
+            </span>
+          </div>
+        </div>
+
+        <!-- 支払い方法・振込先詳細 -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-wallet text-slate-500"></i>
+              <span>お支払い方法（現金 または 振込・送金）</span>
+            </p>
+            <button
+              type="button"
+              id="copy-payment-btn"
+              class="text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <i class="fa-regular fa-copy"></i>
+              <span>詳細をコピー</span>
+            </button>
+          </div>
+          <p id="display-payment-detail" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-white p-3.5 rounded-xl border border-slate-100">
+【当日現金払い】
+当日受付時に幹事へお渡しください（お釣りのないようご協力お願いします）。
+
+【事前振込・送金】
+・銀行振込：〇〇銀行 〇〇支店 普通 1234567 カ）カンジタロウ
+・PayPayID：kanji_2027（※お店確定後に正式案内します）
+          </p>
+        </div>
+      </section>
+
+      <!-- フッターアクション（URL共有・幹事管理モード） -->
+      <footer class="pt-4 pb-8 text-center space-y-4">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            id="share-url-btn"
+            class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs shadow-sm transition flex items-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-share-nodes text-indigo-500"></i>
+            <span>招待URLをコピー</span>
+          </button>
+        </div>
+
+        <div>
+          <button
+            type="button"
+            id="open-admin-btn"
+            class="text-xs text-slate-400 hover:text-slate-600 underline decoration-slate-300 underline-offset-4 py-2 px-4 transition cursor-pointer"
+          >
+            <i class="fa-solid fa-lock mr-1"></i>幹事（管理者）メニューを開く
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400">生徒会同窓会 2027 実行委員会</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       モーダル1：幹事（管理者）ログイン＆編集パネル
+  ====================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- モーダルヘッダー -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-shield-halved"></i>
+          </span>
+          <h3 class="font-bold text-slate-900">幹事（管理者）編集パネル</h3>
+        </div>
+        <button type="button" id="close-admin-modal" class="w-8 h-8 rounded-full hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- モーダルボディ -->
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- パスワード認証ビュー -->
+        <div id="admin-auth-view" class="space-y-4">
+          <p class="text-sm text-slate-600">
+            お知らせ・お店情報・割り勘金額の編集や、参加者の管理を行うには幹事パスワードを入力してください。
+          </p>
+          <div>
+            <input
+              type="password"
+              id="admin-password-input"
+              placeholder="パスワードを入力"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-800 text-base"
+            >
+          </div>
+          <button
+            type="button"
+            id="admin-login-btn"
+            class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer"
+          >
+            ロックを解除する
+          </button>
+        </div>
+
+        <!-- 管理者編集フォームビュー -->
+        <form id="admin-edit-form" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">幹事からのお知らせメッセージ</label>
+            <textarea
+              id="edit-announcement"
+              rows="3"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            ></textarea>
+          </div>
+
+          <!-- 思い出の集合写真 差し替え設定 -->
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-amber-600"></i>
+                <span>思い出の集合写真（差し替え）</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer">
+                <input type="checkbox" id="edit-photo-visible" checked class="rounded text-amber-500 focus:ring-amber-400">
+                <span>写真を表示する</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <img
+                id="admin-photo-preview"
+                src="https://placehold.co/800x450/1e293b/fbbf24?text=Seitokai+Memories+%28%E4%BB%AE%29"
+                alt="プレビュー"
+                class="w-20 h-14 object-cover rounded-xl border border-slate-200 bg-slate-900 shrink-0"
+              >
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <label class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-white hover:bg-amber-100/60 border border-amber-300 text-amber-900 font-bold text-xs transition cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <span>スマホ・PCから写真を選ぶ</span>
+                  <input type="file" id="edit-photo-file" accept="image/*" class="hidden">
+                </label>
+                <p class="text-[10px] text-slate-500">※自動で軽量化して保存されます</p>
+              </div>
+            </div>
+
+            <div>
+              <input
+                type="text"
+                id="edit-photo-url"
+                placeholder="または画像URL・ファイル名（例: photo.jpg）"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+
+            <div>
+              <input
+                type="text"
+                id="edit-photo-caption"
+                placeholder="写真の一言キャプション（例：2023年 文化祭打ち上げにて📸）"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">日時・集合時間（詳細）</label>
+              <input
+                type="text"
+                id="edit-datetime"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ヒーロー表示用日時</label>
+              <input
+                type="text"
+                id="edit-hero-date"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">お店の名前・場所</label>
+              <input
+                type="text"
+                id="edit-venue-name"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">お店URL（食べログ・Googleマップ等）</label>
+              <input
+                type="url"
+                id="edit-venue-link"
+                placeholder="https://..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">一人あたりの会費（割り勘金額）</label>
+            <input
+              type="text"
+              id="edit-fee"
+              placeholder="例：5,500円"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">支払い方法・振込先口座・PayPay等の詳細</label>
+            <textarea
+              id="edit-payment-detail"
+              rows="4"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition cursor-pointer"
+          >
+            <i class="fa-solid fa-floppy-disk mr-1"></i>内容を保存して全員に反映
+          </button>
+
+          <!-- お知らせメール一斉配信セクション -->
+          <div class="pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-paper-plane text-sky-600"></i>
+                <span>お知らせメール一斉配信</span>
+              </h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                メアド登録者: <span id="email-subscriber-count">0</span>名
+              </span>
+            </div>
+
+            <div class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-3.5 space-y-2.5">
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                現在の「お知らせ・お店・会費・振込先」の内容を、メールアドレス登録者全員にBCC（相互にアドレス非公開）で送信できます。
+              </p>
+
+              <!-- 登録済みアドレス一覧（管理者のみ閲覧可） -->
+              <div id="admin-email-list-box" class="bg-white rounded-xl p-2.5 border border-sky-100 text-[11px] text-slate-600 break-all max-h-20 overflow-y-auto">
+                登録されたメールアドレスはまだありません
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="send-bcc-mailer-btn"
+                  class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <i class="fa-solid fa-envelope-open-text"></i>
+                  <span>メールアプリでBCC一斉送信</span>
+                </button>
+                <button
+                  type="button"
+                  id="copy-email-broadcast-btn"
+                  class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <i class="fa-regular fa-copy"></i>
+                  <span>宛先と送信文面をコピー</span>
+                </button>
+              </div>
+
+              <!-- EmailJS設定時のみ表示される直接自動送信ボタン -->
+              <button
+                type="button"
+                id="send-direct-emailjs-btn"
+                class="hidden w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <i class="fa-solid fa-bolt"></i>
+                <span>ブラウザから直接全員に自動送信</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 参加者管理リスト（支払いステータス切替・削除） -->
+          <div class="pt-4 border-t border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">参加者管理（会費受領チェック / 削除）</h4>
+            <div id="admin-participants-list" class="space-y-2 max-h-48 overflow-y-auto">
+              <!-- JSで描画 -->
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       モーダル2：削除確認用カスタムモーダル (confirmの代替)
+  ====================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <div>
+        <h4 class="font-bold text-slate-900">参加登録を削除しますか？</h4>
+        <p id="confirm-target-name" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" id="confirm-cancel-btn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+          キャンセル
+        </button>
+        <button type="button" id="confirm-exec-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition cursor-pointer">
+          削除する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       アプリケーションロジック (Firebase Firestore + フォールバック対応)
+  ====================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -------------------------------------------------------------------
+    // 1. アプリケーション状態とデフォルトデータ
+    // -------------------------------------------------------------------
+    const ADMIN_PASSWORD = "2027";
+    let isAdminUnlocked = false;
+    let useCloudStorage = false;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let pendingDeleteId = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'seitokai-dosokai-2027';
+
+    // イベント設定のデフォルト状態
+    let eventSettings = {
+      heroDate: "2027/1/10(日) 夜",
+      heroArea: "池袋",
+      announcement: "生徒会同窓会2027を開催します！まずは人数把握のため、参加できる方は上のフォームから名前を登録してください。お店や集合時間の詳細は決まり次第ここにアップします！",
+      photoUrl: "https://placehold.co/800x450/1e293b/fbbf24?text=Seitokai+Memories+%28%E4%BB%AE%29",
+      photoCaption: "あの頃の集合写真（※幹事メニューからいつでも差し替えできます📸）",
+      photoVisible: true,
+      datetime: "2027年1月10日(日) 夜（19:00頃予定）",
+      venueName: "池袋駅周辺（お店選定中）",
+      venueLink: "https://maps.google.com/?q=池袋駅",
+      fee: "5,000円程度（予定）",
+      paymentDetail: "【当日現金払い】\n当日受付時に幹事へお渡しください（お釣りのないようご協力お願いします）。\n\n【事前振込】\n・銀行振込：〇〇銀行 〇〇支店 普通 1234567 カ）カンジタロウ\n・PayPayID：kanji_2027（※お店確定後に正式案内します）",
+      updatedAt: ""
+    };
+
+    // 参加者リスト（メモリキャッシュ）
+    let participants = [];
+
+    // -------------------------------------------------------------------
+    // 2. UIヘルパー（トースト通知・クリップボードコピー）
+    // -------------------------------------------------------------------
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-slate-900 text-white border-slate-700",
+        error: "bg-rose-600 text-white border-rose-500",
+        info: "bg-indigo-600 text-white border-indigo-500"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-white",
+        info: "fa-circle-info text-amber-300"
+      };
+
+      toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-0 opacity-100 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("コピーに失敗しました", "error");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // -------------------------------------------------------------------
+    // 3. 画面レンダリング関数
+    // -------------------------------------------------------------------
+    function renderEventSettings() {
+      document.getElementById("hero-date").textContent = eventSettings.heroDate || "2027/1/10(日) 夜";
+      document.getElementById("hero-area").textContent = eventSettings.heroArea || "池袋";
+      document.getElementById("display-announcement").textContent = eventSettings.announcement;
+
+      // 思い出の集合写真の表示更新
+      const photoContainer = document.getElementById("memory-photo-container");
+      const photoImg = document.getElementById("display-memory-photo");
+      const photoCaption = document.getElementById("display-memory-caption");
+      const isPhotoVisible = eventSettings.photoVisible !== false;
+
+      if (isPhotoVisible && eventSettings.photoUrl) {
+        photoContainer.classList.remove("hidden");
+        photoImg.src = eventSettings.photoUrl;
+        if (eventSettings.photoCaption && eventSettings.photoCaption.trim() !== "") {
+          photoCaption.textContent = eventSettings.photoCaption;
+          photoCaption.classList.remove("hidden");
+        } else {
+          photoCaption.classList.add("hidden");
+        }
+      } else {
+        photoContainer.classList.add("hidden");
+      }
+
+      document.getElementById("display-datetime").textContent = eventSettings.datetime;
+      document.getElementById("display-venue-name").textContent = eventSettings.venueName;
+
+      const linkEl = document.getElementById("display-venue-link");
+      if (eventSettings.venueLink && eventSettings.venueLink.trim() !== "") {
+        linkEl.href = eventSettings.venueLink;
+        linkEl.classList.remove("hidden");
+      } else {
+        linkEl.classList.add("hidden");
+      }
+
+      document.getElementById("display-fee").textContent = eventSettings.fee;
+      document.getElementById("display-payment-detail").textContent = eventSettings.paymentDetail;
+
+      if (eventSettings.updatedAt) {
+        document.getElementById("info-updated-at").textContent = `更新: ${eventSettings.updatedAt}`;
+      }
+    }
+
+    function renderParticipants() {
+      const listEl = document.getElementById("participants-list");
+      const countEl = document.getElementById("participant-count");
+      const pendingBadgeEl = document.getElementById("pending-count-badge");
+      const pendingCountEl = document.getElementById("pending-count");
+      const adminListEl = document.getElementById("admin-participants-list");
+      const emailCountEl = document.getElementById("email-subscriber-count");
+      const emailBoxEl = document.getElementById("admin-email-list-box");
+
+      // 登録日時順にソート（JSメモリ内で実施）
+      const sorted = [...participants].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      // ステータス別カウント（後方互換のためstatus未指定はattending扱い）
+      const attendingList = sorted.filter(p => (p.status || "attending") === "attending");
+      const pendingList = sorted.filter(p => p.status === "pending");
+
+      countEl.textContent = attendingList.length;
+      if (pendingList.length > 0) {
+        pendingCountEl.textContent = pendingList.length;
+        pendingBadgeEl.classList.remove("hidden");
+      } else {
+        pendingBadgeEl.classList.add("hidden");
+      }
+
+      // メールアドレス登録者の集計（管理者パネル用）
+      const emailSubscribers = sorted.filter(p => p.email && p.email.trim() !== "");
+      if (emailCountEl && emailBoxEl) {
+        emailCountEl.textContent = emailSubscribers.length;
+        if (emailSubscribers.length > 0) {
+          emailBoxEl.textContent = emailSubscribers.map(p => `${p.name} <${p.email.trim()}>`).join(", ");
+        } else {
+          emailBoxEl.textContent = "登録されたメールアドレスはまだありません";
+        }
+      }
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+            まだ登録者がいません。最初の参加者になりましょう！
+          </div>
+        `;
+        adminListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">参加者はまだいません</p>`;
+        return;
+      }
+
+      // 一般ユーザー向け参加者一覧の描画
+      let attendingIdx = 0;
+      listEl.innerHTML = sorted.map((p) => {
+        const status = p.status || "attending";
+        if (status === "attending") attendingIdx++;
+
+        const initial = p.name ? p.name.trim().charAt(0) : "参";
+        const avatarColors = {
+          attending: "from-indigo-500 to-slate-700",
+          pending: "from-sky-400 to-cyan-600",
+          absent: "from-slate-300 to-slate-400"
+        };
+
+        const statusBadge = status === "pending"
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 shrink-0">調整中</span>`
+          : status === "absent"
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">欠席</span>`
+            : "";
+
+        const paidBadge = (status === "attending" && p.paid)
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0"><i class="fa-solid fa-check mr-0.5"></i>会費済</span>`
+          : "";
+
+        const mailNotifyBadge = (p.email && p.email.trim() !== "")
+          ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 shrink-0" title="お知らせメール通知ON"><i class="fa-regular fa-envelope"></i></span>`
+          : "";
+
+        const numberPrefix = status === "attending"
+          ? `<span class="text-xs text-slate-400 font-normal mr-1">#${attendingIdx}</span>`
+          : "";
+
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 ${status === 'absent' ? 'opacity-70' : ''}">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${avatarColors[status] || avatarColors.attending} text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              ${escapeHtml(initial)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-bold text-slate-900 text-sm truncate">
+                  ${numberPrefix}${escapeHtml(p.name)}
+                </p>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${mailNotifyBadge}
+                  ${statusBadge}
+                  ${paidBadge}
+                </div>
+              </div>
+              ${p.comment ? `<p class="text-xs text-slate-600 mt-0.5 break-words">${escapeHtml(p.comment)}</p>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 管理者向けリストの描画（支払い済みトグル＆削除ボタン付き）
+      adminListEl.innerHTML = sorted.map((p) => {
+        const status = p.status || "attending";
+        const statusLabel = status === "pending" ? "【調整中】" : status === "absent" ? "【欠席】" : "";
+        const hasEmail = p.email && p.email.trim() !== "";
+
+        return `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-slate-800 truncate">
+              <span class="text-slate-500 font-normal">${statusLabel}</span>${escapeHtml(p.name)}
+            </p>
+            ${hasEmail ? `<p class="text-[10px] text-sky-700 truncate"><i class="fa-regular fa-envelope mr-1"></i>${escapeHtml(p.email)}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-action="toggle-paid"
+              data-id="${escapeHtml(p.id)}"
+              class="px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${p.paid ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}"
+            >
+              ${p.paid ? '支払済' : '未払い'}
+            </button>
+            <button
+              type="button"
+              data-action="delete-guest"
+              data-id="${escapeHtml(p.id)}"
+              data-name="${escapeHtml(p.name)}"
+              class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 flex items-center justify-center transition cursor-pointer"
+              title="削除"
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    // -------------------------------------------------------------------
+    // 4. Firebase Firestore 初期化 & リアルタイム同期
+    // -------------------------------------------------------------------
+    async function initDataLayer() {
+      const badge = document.getElementById("connection-badge");
+      let firebaseConfig = null;
+
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          firebaseConfig = JSON.parse(__firebase_config);
+        } catch (e) {
+          console.error("Config parse error:", e);
+        }
+      } else if (CUSTOM_FIREBASE_CONFIG) {
+        firebaseConfig = CUSTOM_FIREBASE_CONFIG;
+      }
+
+      if (!firebaseConfig) {
+        // GitHub Pages等でFirebase未設定の場合のスタンドアロンモード
+        useCloudStorage = false;
+        badge.textContent = "プレビューモード";
+        badge.className = "text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+        renderEventSettings();
+        renderParticipants();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth Before Queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+          useCloudStorage = true;
+          badge.innerHTML = `<i class="fa-solid fa-wifi mr-1 text-emerald-500"></i>リアルタイム同期中`;
+          badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          subscribeFirestoreData();
+        });
+      } catch (error) {
+        console.error("Firebase init failed:", error);
+        useCloudStorage = false;
+        badge.textContent = "ローカルモード";
+        renderEventSettings();
+        renderParticipants();
+      }
+    }
+
+    function subscribeFirestoreData() {
+      if (!currentUser || !db) return;
+
+      // RULE 1: Strict Paths (/artifacts/{appId}/public/data/{collectionName})
+      const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'event_settings', 'main');
+      const participantsCol = collection(db, 'artifacts', appId, 'public', 'data', 'participants');
+
+      // イベント設定の購読
+      onSnapshot(
+        settingsRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            eventSettings = { ...eventSettings, ...snapshot.data() };
+          }
+          renderEventSettings();
+        },
+        (error) => {
+          console.error("Settings snapshot error:", error);
+        }
+      );
+
+      // 参加者リストの購読（RULE 2: クエリ条件なしで全件取得しJSでソート）
+      onSnapshot(
+        participantsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          participants = list;
+          renderParticipants();
+        },
+        (error) => {
+          console.error("Participants snapshot error:", error);
+        }
+      );
+    }
+
+    // -------------------------------------------------------------------
+    // 5. データ操作（出欠登録・管理者更新・削除・支払いステータス）
+    // -------------------------------------------------------------------
+    async function addParticipant(name, comment, status = "attending", email = "") {
+      const newGuest = {
+        name: name.trim(),
+        comment: comment.trim(),
+        status: status,
+        email: email.trim(),
+        paid: false,
+        createdAt: Date.now()
+      };
+
+      if (useCloudStorage && currentUser && db) {
+        const participantsCol = collection(db, 'artifacts', appId, 'public', 'data', 'participants');
+        await addDoc(participantsCol, newGuest);
+      } else {
+        participants.push({ id: crypto.randomUUID(), ...newGuest });
+        renderParticipants();
+      }
+    }
+
+    // Googleカレンダー登録URL生成
+    function buildGoogleCalendarUrl() {
+      const title = encodeURIComponent("生徒会同窓会 2027");
+      const dates = "20270110T100000Z/20270110T130000Z"; // 2027/01/10 19:00-22:00 JST
+      const location = encodeURIComponent(eventSettings.venueName || "池袋");
+      const details = encodeURIComponent(
+        `【日時】${eventSettings.datetime}\n` +
+        `【お店】${eventSettings.venueName}\n` +
+        `【会費】${eventSettings.fee}\n\n` +
+        `${eventSettings.announcement}\n\n` +
+        `招待ページ: ${window.location.href}`
+      );
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&location=${location}&details=${details}`;
+    }
+
+    // お知らせ一斉メール用文面生成
+    function buildBroadcastEmailContent() {
+      const emails = participants
+        .filter(p => p.email && p.email.trim() !== "")
+        .map(p => p.email.trim());
+
+      const subject = "【生徒会同窓会2027】開催情報・お店・会費のお知らせ";
+      const body =
+        `生徒会同窓会2027 参加予定の皆様\n\n` +
+        `お疲れ様です！幹事より最新のお知らせです。\n\n` +
+        `■ 幹事メッセージ\n${eventSettings.announcement}\n\n` +
+        `■ 日時・集合時間\n${eventSettings.datetime}\n\n` +
+        `■ お店・場所\n${eventSettings.venueName}\n` +
+        (eventSettings.venueLink ? `地図・URL: ${eventSettings.venueLink}\n` : "") +
+        `\n■ 会費・割り勘について\n金額：${eventSettings.fee}\n\n` +
+        `${eventSettings.paymentDetail}\n\n` +
+        `▼ 招待ページ（出欠確認・最新情報はこちら）\n${window.location.href}\n`;
+
+      return { emails, subject, body };
+    }
+
+    async function saveEventSettings(updatedData) {
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const payload = { ...eventSettings, ...updatedData, updatedAt: dateStr };
+
+      if (useCloudStorage && currentUser && db) {
+        const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'event_settings', 'main');
+        await setDoc(settingsRef, payload, { merge: true });
+      } else {
+        eventSettings = payload;
+        renderEventSettings();
+      }
+    }
+
+    async function toggleParticipantPaid(id) {
+      const target = participants.find(p => p.id === id);
+      if (!target) return;
+      const nextPaid = !target.paid;
+
+      if (useCloudStorage && currentUser && db) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', id);
+        await updateDoc(docRef, { paid: nextPaid });
+      } else {
+        target.paid = nextPaid;
+        renderParticipants();
+      }
+      showToast(`${target.name}さんを「${nextPaid ? '支払済' : '未払い'}」に変更しました`, "info");
+    }
+
+    async function deleteParticipant(id) {
+      if (useCloudStorage && currentUser && db) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', id);
+        await deleteDoc(docRef);
+      } else {
+        participants = participants.filter(p => p.id !== id);
+        renderParticipants();
+      }
+      showToast("参加登録を削除しました", "info");
+    }
+
+    // -------------------------------------------------------------------
+    // 6. イベントリスナー設定
+    // -------------------------------------------------------------------
+    // 出欠登録フォーム送信
+    document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("guest-name");
+      const emailInput = document.getElementById("guest-email");
+      const commentInput = document.getElementById("guest-comment");
+      const statusInput = document.querySelector('input[name="rsvp-status"]:checked');
+      const btn = document.getElementById("submit-rsvp-btn");
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const status = statusInput ? statusInput.value : "attending";
+
+      if (!name) {
+        showToast("お名前を入力してください", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>登録中...</span>`;
+
+      try {
+        await addParticipant(name, commentInput.value, status, email);
+        document.getElementById("registered-user-name").textContent = name;
+
+        const emailNoteEl = document.getElementById("registered-email-note");
+        if (email) {
+          emailNoteEl.textContent = `お知らせ通知メールを「${email}」宛てに設定しました！`;
+        } else if (status === "absent") {
+          emailNoteEl.textContent = "ご回答ありがとうございます！また次の機会にお会いしましょう！";
+        } else {
+          emailNoteEl.textContent = "当日お会いできるのを楽しみにしています！";
+        }
+
+        // Googleカレンダーリンクを更新
+        const gcalBtn = document.getElementById("add-gcal-btn");
+        if (status === "absent") {
+          gcalBtn.classList.add("hidden");
+        } else {
+          gcalBtn.href = buildGoogleCalendarUrl();
+          gcalBtn.classList.remove("hidden");
+        }
+
+        document.getElementById("rsvp-form").classList.add("hidden");
+        document.getElementById("rsvp-completed").classList.remove("hidden");
+        nameInput.value = "";
+        emailInput.value = "";
+        commentInput.value = "";
+        showToast(`${name}さんの回答を登録しました！`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("登録中にエラーが発生しました", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>回答を登録する！</span>`;
+      }
+    });
+
+    // 「別の人の分も登録する」ボタン
+    document.getElementById("register-another-btn").addEventListener("click", () => {
+      document.getElementById("rsvp-completed").classList.add("hidden");
+      document.getElementById("rsvp-form").classList.remove("hidden");
+      document.getElementById("guest-name").focus();
+    });
+
+    // 支払い詳細コピー
+    document.getElementById("copy-payment-btn").addEventListener("click", () => {
+      const feeText = document.getElementById("display-fee").textContent;
+      const detailText = document.getElementById("display-payment-detail").textContent;
+      copyTextToClipboard(`【生徒会同窓会2027 会費案内】\n金額：${feeText}\n\n${detailText}`, "会費・振込先情報をコピーしました！");
+    });
+
+    // 招待URLコピー
+    document.getElementById("share-url-btn").addEventListener("click", () => {
+      copyTextToClipboard(window.location.href, "招待ページのURLをコピーしました！LINE等で共有してください");
+    });
+
+    // 管理者モーダル制御
+    const adminModal = document.getElementById("admin-modal");
+    document.getElementById("open-admin-btn").addEventListener("click", () => {
+      adminModal.classList.remove("hidden");
+      if (isAdminUnlocked) {
+        populateAdminForm();
+      }
+    });
+    document.getElementById("close-admin-modal").addEventListener("click", () => {
+      adminModal.classList.add("hidden");
+    });
+
+    function populateAdminForm() {
+      document.getElementById("edit-announcement").value = eventSettings.announcement;
+      document.getElementById("edit-photo-url").value = eventSettings.photoUrl || "";
+      document.getElementById("edit-photo-caption").value = eventSettings.photoCaption || "";
+      document.getElementById("edit-photo-visible").checked = eventSettings.photoVisible !== false;
+      document.getElementById("admin-photo-preview").src = eventSettings.photoUrl || "https://placehold.co/800x450/1e293b/fbbf24?text=No+Image";
+      document.getElementById("edit-datetime").value = eventSettings.datetime;
+      document.getElementById("edit-hero-date").value = eventSettings.heroDate;
+      document.getElementById("edit-venue-name").value = eventSettings.venueName;
+      document.getElementById("edit-venue-link").value = eventSettings.venueLink;
+      document.getElementById("edit-fee").value = eventSettings.fee;
+      document.getElementById("edit-payment-detail").value = eventSettings.paymentDetail;
+    }
+
+    // 写真ファイル選択時に自動リサイズ＆軽量化してセット
+    document.getElementById("edit-photo-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxWidth = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Firestore保存制限に収まるようJPEG品質0.75で圧縮
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("edit-photo-url").value = compressedDataUrl;
+          document.getElementById("admin-photo-preview").src = compressedDataUrl;
+          showToast("写真を読み込みました！「保存」を押すと反映されます", "info");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // URL手入力時のプレビュー連動
+    document.getElementById("edit-photo-url").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        document.getElementById("admin-photo-preview").src = val;
+      }
+    });
+
+    document.getElementById("admin-login-btn").addEventListener("click", () => {
+      const pw = document.getElementById("admin-password-input").value;
+      if (pw === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        document.getElementById("admin-auth-view").classList.add("hidden");
+        document.getElementById("admin-edit-form").classList.remove("hidden");
+        populateAdminForm();
+        showToast("幹事モードを解除しました", "success");
+      } else {
+        showToast("パスワードが違います", "error");
+      }
+    });
+
+    // 管理者編集フォーム保存
+    document.getElementById("admin-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await saveEventSettings({
+          announcement: document.getElementById("edit-announcement").value,
+          photoUrl: document.getElementById("edit-photo-url").value.trim(),
+          photoCaption: document.getElementById("edit-photo-caption").value,
+          photoVisible: document.getElementById("edit-photo-visible").checked,
+          datetime: document.getElementById("edit-datetime").value,
+          heroDate: document.getElementById("edit-hero-date").value,
+          venueName: document.getElementById("edit-venue-name").value,
+          venueLink: document.getElementById("edit-venue-link").value,
+          fee: document.getElementById("edit-fee").value,
+          paymentDetail: document.getElementById("edit-payment-detail").value,
+        });
+        adminModal.classList.add("hidden");
+        showToast("お知らせ・写真・お店情報を更新しました！", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("保存に失敗しました（画像サイズが大きすぎる可能性があります）", "error");
+      }
+    });
+
+    // お知らせメール一斉配信（メーラー起動 BCC送信）
+    document.getElementById("send-bcc-mailer-btn").addEventListener("click", () => {
+      const { emails, subject, body } = buildBroadcastEmailContent();
+      if (emails.length === 0) {
+        showToast("メールアドレスを登録している参加者がまだいません", "error");
+        return;
+      }
+      const bccStr = encodeURIComponent(emails.join(","));
+      const mailtoUrl = `mailto:?bcc=${bccStr}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      showToast(`${emails.length}名宛て（BCC）のメール作成画面を開きます`, "info");
+    });
+
+    // 宛先と送信文面をコピー
+    document.getElementById("copy-email-broadcast-btn").addEventListener("click", () => {
+      const { emails, subject, body } = buildBroadcastEmailContent();
+      const bccLine = emails.length > 0 ? `【BCC宛先】\n${emails.join(", ")}\n\n` : "【BCC宛先】\n（登録者なし）\n\n";
+      copyTextToClipboard(
+        `${bccLine}【件名】\n${subject}\n\n【本文】\n${body}`,
+        "BCC宛先と送信メール文面をコピーしました！"
+      );
+    });
+
+    // EmailJS設定時の直接ブラウザ送信
+    if (CUSTOM_EMAILJS_CONFIG && CUSTOM_EMAILJS_CONFIG.serviceId) {
+      const directBtn = document.getElementById("send-direct-emailjs-btn");
+      directBtn.classList.remove("hidden");
+      directBtn.addEventListener("click", async () => {
+        const { emails, subject, body } = buildBroadcastEmailContent();
+        if (emails.length === 0) {
+          showToast("メールアドレスを登録している参加者がいません", "error");
+          return;
+        }
+        directBtn.disabled = true;
+        directBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>送信中...</span>`;
+        try {
+          const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service_id: CUSTOM_EMAILJS_CONFIG.serviceId,
+              template_id: CUSTOM_EMAILJS_CONFIG.templateId,
+              user_id: CUSTOM_EMAILJS_CONFIG.publicKey,
+              template_params: {
+                to_email: emails.join(","),
+                subject: subject,
+                message: body
+              }
+            })
+          });
+          if (!res.ok) throw new Error("EmailJS send failed");
+          showToast(`${emails.length}名にお知らせメールを自動送信しました！`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast("自動送信に失敗しました。設定を確認するかメーラー送信をご利用ください", "error");
+        } finally {
+          directBtn.disabled = false;
+          directBtn.innerHTML = `<i class="fa-solid fa-bolt"></i><span>ブラウザから直接全員に自動送信</span>`;
+        }
+      });
+    }
+
+    // 管理者リスト内の操作（支払済切替・削除確認）
+    const confirmModal = document.getElementById("confirm-modal");
+    document.getElementById("admin-participants-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "toggle-paid") {
+        toggleParticipantPaid(id);
+      } else if (action === "delete-guest") {
+        pendingDeleteId = id;
+        document.getElementById("confirm-target-name").textContent = `対象：「${btn.dataset.name}」さん`;
+        confirmModal.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("confirm-cancel-btn").addEventListener("click", () => {
+      pendingDeleteId = null;
+      confirmModal.classList.add("hidden");
+    });
+
+    document.getElementById("confirm-exec-btn").addEventListener("click", async () => {
+      if (pendingDeleteId) {
+        await deleteParticipant(pendingDeleteId);
+        pendingDeleteId = null;
+      }
+      confirmModal.classList.add("hidden");
+    });
+
+    // アプリ起動
+    window.addEventListener("DOMContentLoaded", () => {
+      renderEventSettings();
+      initDataLayer();
+    });
+  </script>
+</body>
+</html>
